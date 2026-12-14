@@ -1,0 +1,13 @@
+name: validate file
+on: push
+jobs:
+  validate file:
+       runs-on: ubuntu-latest
+       steps:
+          - name: get-repo-code
+            uses: actions/checkout@v3
+
+          - name: validate html file
+            run: echo "validateing the html file"
+                 test -f index.html 
+                 
