@@ -13,4 +13,4 @@ jobs:
       - name: validate html file
         run: |
           echo "validating the html file"
-          test -f index.html
+          test -f app/index.html
