@@ -1,6 +1,13 @@
 name: Build and deploy to AWS
 
-on: workflow_dispatch
+on: 
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      
+
     
 
 permissions:
