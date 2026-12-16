@@ -1,10 +1,14 @@
 name: validate file
 
-on: push
+on: workflow_dispatch
 
 jobs:
   validate-file:
-    runs-on: ubuntu-latest
+  # this is runner that execute the job 
+  # there are two types of runner: self hosted and github-hosted runner 
+    runs-on: ubuntu-latest 
+   
+
 
     steps:
       - name: get-repo-code

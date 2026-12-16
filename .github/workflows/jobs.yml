@@ -1,0 +1,19 @@
+name: Jobs Test
+on: workflow_dispatch
+  # workflow_run:
+  #   workflows: ["First Workflow"]
+  #   types:
+  #     - completed
+
+jobs:
+  validate-html:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: get-repo-code
+        uses: actions/checkout@v4
+      - name: validate html file
+        run: |
+          echo "validating the html file"
+          test -f app/index.html
+        
