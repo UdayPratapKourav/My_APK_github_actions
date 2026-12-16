@@ -72,9 +72,6 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
-      
-
-
       - name: Resolve image details
         id: image
         shell: bash
@@ -159,21 +156,70 @@ jobs:
             --query 'Command.CommandId' \
             --output text)"
 
-          if ! aws ssm wait command-executed \
-            --command-id "$command_id" \
-            --instance-id "$EC2_INSTANCE_ID" \
-            --delay 5 \
-            --max-attempts 120; then
-            aws ssm get-command-invocation \
+          # if ! aws ssm wait command-executed \
+          #   --command-id "$command_id" \
+          #   --instance-id "$EC2_INSTANCE_ID" \
+          #   --delay 5 \
+          #   --max-attempts 120; then
+          #   aws ssm get-command-invocation \
+          #     --command-id "$command_id" \
+          #     --instance-id "$EC2_INSTANCE_ID" \
+          #     --query '[Status,StandardOutputContent,StandardErrorContent]' \
+          #     --output text || true
+          #   exit 1
+          # fi
+
+          # aws ssm get-command-invocation \
+          #   --command-id "$command_id" \
+          #   --instance-id "$EC2_INSTANCE_ID" \
+          #   --query '[Status,StandardOutputContent]' \
+          #   --output text
+          echo "SSM Command ID: $command_id"
+          echo "Waiting for EC2 deployment..."
+
+          for attempt in $(seq 1 120); do
+            status=$(aws ssm get-command-invocation \
               --command-id "$command_id" \
               --instance-id "$EC2_INSTANCE_ID" \
-              --query '[Status,StandardOutputContent,StandardErrorContent]' \
-              --output text || true
-            exit 1
-          fi
+              --query 'Status' \
+              --output text 2>/dev/null || echo "Pending")
+
+            echo "Attempt $attempt/120 - Deployment status: $status"
+
+            case "$status" in
+              Success)
+                echo "Deployment completed successfully!"
+
+                aws ssm get-command-invocation \
+                  --command-id "$command_id" \
+                  --instance-id "$EC2_INSTANCE_ID" \
+                  --query '[Status,StandardOutputContent,StandardErrorContent]' \
+                  --output text
+                exit 0
+                ;;
+
+              Failed|TimedOut|Cancelled|Cancelling)
+                echo "Deployment failed with status: $status"
+
+                aws ssm get-command-invocation \
+                  --command-id "$command_id" \
+                  --instance-id "$EC2_INSTANCE_ID" \
+                  --query '[Status,StandardOutputContent,StandardErrorContent]' \
+                  --output text || true
+                exit 1
+                ;;
+
+              *)
+                sleep 5
+                ;;
+            esac
+          done
+
+          echo "Deployment timed out after 10 minutes."
 
           aws ssm get-command-invocation \
             --command-id "$command_id" \
             --instance-id "$EC2_INSTANCE_ID" \
-            --query '[Status,StandardOutputContent]' \
-            --output text
+            --query '[Status,StandardOutputContent,StandardErrorContent]' \
+            --output text || true
+          exit 1
