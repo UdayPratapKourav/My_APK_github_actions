@@ -1,28 +1,29 @@
-#the example of workflow_dispatch event with inputs
-
 name: First Workflow
-on: workflow_dispatch
-        inputs:
-          image_tag:
-            description: 'Image tag to deploy '          
-            required: true
-            default: 'latest'
-          environment:
-            description: 'target environment'
-            type: choice
-            options: ['main', 'staging', 'prod']
-            default: staging
-          
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to deploy'
+        required: true
+        default: 'latest'
+
+      environment:
+        description: 'Target environment'
+        type: choice
+        options: ['main', 'staging', 'prod']
+        default: staging
+
 jobs:
   first-job:
-      runs-on: ubuntu-22.04
-      steps:
-        - name: Hello Github Action
-          run: echo "Hello this is first workflow on github action"
-        - name: deployment 
-          run: echo "Deployiing ${{ input.image_tag}} to ${{ input.environment}}"
+    runs-on: ubuntu-22.04
 
+    steps:
+      - name: Hello Github Action
+        run: echo "Hello this is first workflow on github action"
 
-        - name: Bye Github Action
-          run: echo "bye github action"
-          
+      - name: Deployment
+        run: echo "Deploying ${{ inputs.image_tag }} to ${{ inputs.environment }}"
+
+      - name: Bye Github Action
+        run: echo "bye github action"
